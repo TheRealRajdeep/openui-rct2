@@ -1,0 +1,20 @@
+{
+  "name": "openui-rct2",
+  "version": "1.0.0",
+  "description": "OpenUI inside RollerCoaster Tycoon 2",
+  "scripts": {
+    "build": "esbuild plugin/src/main.js --bundle --format=iife --target=es2022 --outfile=dist/openui-park.js --define:PORT=11811",
+    "start": "node --env-file=.env server/index.js",
+    "art": "python art/build.py",
+    "play": "npm run build --silent && node play.js",
+    "play:menu": "npm run build --silent && node play.js --menu"
+  },
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@openuidev/lang-core": "^1.3.0",
+    "esbuild": "^0.28.2",
+    "zod": "^4.6.7"
+  },
+  "private": true
+}

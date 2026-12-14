@@ -1,0 +1,4 @@
+registerPlugin({ name: "decay", version: "0.1", authors: ["spike"], type: "remote", licence: "MIT", targetApiVersion: 114, minApiVersion: 77, main() { let d = 0; const log = (s) => console.log("DECAY " + s);
+  context.executeAction("gamesetspeed", { speed: 4 }, () => {}); context.subscribe("interval.day", () => { d++; if (d % 15) return; const c = {}; map.getAllEntities("guest").forEach((g) => g.thoughts.slice(0, 3).forEach((t) => (c[t.type] = (c[t.type] || 0) + 1)));
+    log(`day=${d} guests=${park.guests} rating=${park.rating} cash=${park.cash / 10} litter=${map.getAllEntities("litter").length} staff=${map.getAllEntities("staff").length} | ` + Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 6).map((e) => e.join(":")).join(" "));
+    if ([120, 150, 180, 210].includes(d)) { try { context.saveGame({ filename: "bazaar-day" + d }); log("SAVED day " + d); } catch (e) { log("SAVE " + e.message); } } }); } });

@@ -1,0 +1,10 @@
+import "./polyfill.js"; import { Builder, act } from "./builder.js"; import { parseProgram } from "./blocks.js";
+const T0 = Date.now(), log = (s) => console.log("[" + (Date.now() - T0) + "ms] " + s);
+const PROGRAM = `root = Coaster("Bazaar Express", [station, lift, drop, bend, hill, dip, home])\nstation = Station(6)\nlift = Lift(26)\ndrop = Drop(24, "steep")\nbend = Turn("left")\nhill = Lift(8)\ndip = Drop(8, "gentle")\nhome = ReturnToStation()`;
+const thoughts = () => { const c = {}; map.getAllEntities("guest").forEach((g) => g.thoughts.slice(0, 2).forEach((t) => (c[t.type] = (c[t.type] || 0) + 1))); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 6).map((e) => e.join(":")).join(" "); };
+async function main() { log("START " + park.name + " ride=" + WITH_RIDE + " guests=" + park.guests + " rating=" + park.rating); const b = new Builder(log); let days = 0, rated = false, opened = 0;
+  context.subscribe("interval.day", () => { days++; if (days % 15 === 0) { const r = b.ride === null ? null : map.getRide(b.ride); log(`DAY ${days} guests=${park.guests} rating=${park.rating} cash=${park.cash / 10}` + (r ? ` | ${r.status} E=${r.excitement / 100} I=${r.intensity / 100} riders=${r.totalCustomers} profit=${r.totalProfit / 10}` : "") + (days % 60 === 0 ? " | thoughts " + thoughts() : "")); } });
+  context.subscribe("vehicle.crash", () => log("CRASH"));
+  if (WITH_RIDE) { log("SITE " + JSON.stringify(b.pickSite())); const p = parseProgram(PROGRAM); await b.createRide(p.root.props.name); await b.buildPaths(); const plan = await b.buildTo(p.root.props.track); log(`BUILT ${b.placed.length} closed=${plan.closed} cash=${park.cash / 10}`); await b.addDoors(); await act("ridesetprice", { ride: b.ride, price: 30, isPrimaryPrice: true }); await act("ridesetstatus", { ride: b.ride, status: 1 }); log("OPEN"); }
+  await act("gamesetspeed", { speed: 4 }); }
+registerPlugin({ name: "test4", version: "0.1", authors: ["spike"], type: "remote", licence: "MIT", targetApiVersion: 114, minApiVersion: 77, main: () => main().catch((e) => log("FAIL " + e.message + " " + e.stack)) });

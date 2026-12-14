@@ -1,0 +1,14 @@
+.env
+.env.*
+node_modules/
+spike/userdata/
+*.log
+spike/userdata_*/
+spike/build/
+dist/
+shots/
+saves/*
+!saves/failing-park.park
+.dev/
+__pycache__/
+.test/

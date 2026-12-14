@@ -1,0 +1,12 @@
+import { createLibrary, defineComponent, createParser } from "@openuidev/lang-core";
+import { z } from "zod/v4";
+const c = (name, description, shape) => defineComponent({ name, description, props: z.object(shape), component: null });
+const Station = c("Station", "Station platform, length in tiles", { length: z.number() });
+const Lift = c("Lift", "Chain lift hill, height in metres", { height: z.number() });
+const Drop = c("Drop", "Drop, height in metres", { height: z.number(), style: z.enum(["gentle", "steep"]).optional() });
+const Loop = c("Loop", "Vertical loop", { side: z.enum(["left", "right"]).optional() });
+const Turn = c("Turn", "Quarter turn", { side: z.enum(["left", "right"]) });
+const ReturnToStation = c("ReturnToStation", "Closes the circuit", {});
+const Coaster = c("Coaster", "A roller coaster", { name: z.string(), track: z.array(z.union([Station.ref, Lift.ref, Drop.ref, Loop.ref, Turn.ref, ReturnToStation.ref])) });
+export const library = createLibrary({ root: "Coaster", components: [Coaster, Station, Lift, Drop, Loop, Turn, ReturnToStation] });
+export const parseProgram = (text) => createParser(library.toJSONSchema(), "Coaster").parse(text);
