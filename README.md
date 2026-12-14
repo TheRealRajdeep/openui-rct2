@@ -6,9 +6,7 @@
 
 <p align="center"><img src="docs/demo.gif" alt="Guests complain about litter, the advisor opens a window, three handymen are hired, then a coaster with two loops is built, tested and opened" width="880"></p>
 
-<p align="center"><sub>Everything on screen happens in the real game. For this recording the AI's answers were replayed from a script.</sub></p>
-
-Our entry for [Burn The Chat](https://burnthechat.com), the OpenUI Buildathon.
+Submission for [Burn The Chat](https://burnthechat.com), the OpenUI Buildathon.
 
 ## What you can do
 
@@ -19,11 +17,35 @@ You start with a failing park: litter everywhere, 50-odd unhappy guests and not 
 | <img src="docs/icon-problems.png" width="42" alt=""> | **Problems** | Finds the most urgent problem and opens a window with the numbers and a button that fixes it |
 | <img src="docs/icon-inspect.png" width="42" alt=""> | **Inspect** | Click any ride, stall or guest to see how it is doing and what to change |
 | <img src="docs/icon-design.png" width="42" alt=""> | **Design a ride** | Describe a coaster and watch it get built, tested and opened. Then ask for changes |
-| <img src="docs/icon-ask.png" width="42" alt=""> | **Ask** | Anything else about your park |
+| <img src="docs/icon-ask.png" width="42" alt=""> | **Ask** | Ask anything about your park, or tell it what to do |
 
 Your guests speak up too. When enough of them share a complaint, an alert pops up with a **Fix it** button.
 
 <p align="center"><img src="docs/complaints.png" alt="Twelve pixel art icons, one for each kind of guest complaint" width="500"></p>
+
+## Tell it what to do
+
+Type an instruction into **Ask**, and the AI turns it into orders. The game carries them out one by one, while the answer is still arriving. *"Put a drink stall at the Copper Comet exit and make the lemonade £1.80"* becomes:
+
+```
+root = Orders("Drinks by the coaster", [stall, price])
+stall = Order("Build a drink stall by the Copper Comet exit", "build_stall", {kind: "drink", near: "Copper Comet exit"})
+price = Order("Set the Lemonade price to £1.80", "set_price", {ride: 4, price: 1.8})
+```
+
+| | What you can ask for |
+|---|---|
+| **Build** | Food, drink and souvenir stalls, toilets, first aid, and small rides such as a Merry-Go-Round, a Twist or a Circus |
+| **Paths** | Join two places, find new ways round a crowd, widen a path, or remove one nobody needs |
+| **Staff** | Hire or let go handymen, mechanics, security guards and entertainers |
+| **Money** | Set prices, borrow, pay back the loan, change research spending, run adverts |
+| **Looks** | Benches, bins, lamps, trees, flowers, fountains and statues, new ride colours and names |
+| **Rides** | Open, close or demolish them, and change the number of trains and cars |
+
+- **The game reports back, not the AI.** The window says what really happened, such as *"Built 2 new ways round the crowd: from the main path to Blue Loop Coaster, 35 steps instead of 44..."* If something failed, you get the reason.
+- **You can change your mind.** Most orders come with an **Undo** button. Demolishing can't be undone, so the game asks you first.
+- **Short of cash?** The window offers to borrow the money and try again.
+- **Big goals work too.** Say *"I want more guests"*, and the AI picks a few orders that fit your park and your budget.
 
 ## The AI writes the interface
 
@@ -84,7 +106,7 @@ flowchart LR
     Player([Player]) -->|clicks or types| Plugin
     subgraph Game["OpenRCT2"]
         Plugin["Plugin<br>OpenUI parser and runtime"] --> Windows["Game windows"]
-        Plugin --> Track["Real track, staff, prices"]
+        Plugin --> Track["Real track, stalls, paths, staff, money"]
     end
     Plugin <-->|local socket| Server["Node server<br>prompt, keys, spending limit"]
     Server <-->|OpenUI Lang, streamed| AI["AI model"]
@@ -96,7 +118,7 @@ There is no browser and no web view. OpenUI's own runtime, [`@openuidev/lang-cor
 
 | OpenUI piece | What it does here |
 |---|---|
-| `createLibrary`, `defineComponent` | One library describes both the windows and the coaster blocks |
+| `createLibrary`, `defineComponent` | One library describes the windows, the orders and the coaster blocks |
 | `generateSystemPrompt` | Teaches the model that library, the tools and our rules |
 | `createStreamingParser` | Draws a window while the answer is still being written |
 | `createStore` | `$variables`, such as the number of handymen to hire |
@@ -104,6 +126,7 @@ There is no browser and no web view. OpenUI's own runtime, [`@openuidev/lang-cor
 | `mergeStatements` | Changing a coaster means sending only the lines that change |
 
 **Windows:** `Panel` `Text` `Stat` `Meter` `BarList` `Stepper` `Button`<br>
+**Instructions:** `Orders` `Order`<br>
 **Coasters:** `Coaster` `Station` `Lift` `Drop` `Hill` `Loop` `Helix` `Turn` `ReturnToStation`
 
 ## Meet Shiro
@@ -148,11 +171,15 @@ With only a Thesys key, the project uses free models. With an Anthropic key you 
 
 **3. Play**
 
+Double-click `play-menu.cmd`, or run:
+
 ```
-npm run play
+npm run play:menu
 ```
 
-This opens the failing park. To start at the title screen instead, use `npm run play:menu`, then Load Game, then "Failing park". You can also double-click `play.cmd` or `play-menu.cmd`.
+The game opens at the main menu. Choose **Load Game**, then **Failing park**. The AI server starts with the game and stops when you close it.
+
+To skip the menu and go straight into the failing park, use `play.cmd` or `npm run play`.
 
 If OpenRCT2 is not in `C:\Program Files\OpenRCT2`, set `OPENRCT2` to the full path of `openrct2.com` first.
 
@@ -187,14 +214,6 @@ You can try the game without using any AI: put written answers in a JSON list an
 ## Good to know
 
 - It builds one kind of coaster, the steel roller coaster. Ask for wood, water or tunnels and it will tell you it can't.
-- The AI can hire handymen and mechanics, build toilets, set prices, open or close rides, and borrow money. It can't reshape the land or build other rides yet.
+- It can't reshape the land, or build other rides that need track.
+- Stalls and small rides have to be invented in your park first. Research can bring new ones.
 - It remembers your coaster designs until you close the game.
-
-## Thanks
-
-- [OpenUI](https://www.openui.com) by Thesys, for the language, the runtime and Shiro
-- The [OpenRCT2](https://github.com/OpenRCT2/OpenRCT2) team, for keeping the game alive and giving it plugins
-- [Harpaljadeja's OpenRCT2 fork](https://github.com/therealharpaljadeja/OpenRCT2), for showing how custom park objects are made
-- Chris Sawyer, for RollerCoaster Tycoon
-
-This is a fan project. It is not affiliated with or endorsed by Atari, OpenRCT2 or Thesys.
