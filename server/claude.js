@@ -7,12 +7,13 @@ export const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5", LIMIT = Numb
 const price = PRICE[MODEL] || PRICE["claude-opus-5-5"]; let client = null;
 const read = () => { try { const l = JSON.parse(fs.readFileSync(LEDGER, "utf8")); return l.day === today() ? l : { ...l, day: today(), spent: 0, calls: 0 }; } catch { return { day: today(), spent: 0, calls: 0, total: 0 }; } };
 const say = (text) => Object.assign(new Error(text), { say: text });
-export async function* claude(system, messages, log) {
+// think: let the model reason first. A second slower, but it stops adding things nobody asked for.
+export async function* claude(system, messages, log, think = process.env.CLAUDE_THINKING === "on") {
   const before = read(); if (before.spent >= LIMIT) throw say(`Today's Claude limit of $${LIMIT.toFixed(2)} is reached.`);
   client ||= new Anthropic({ maxRetries: 1, timeout: 60_000 });
   // The instructions never change, so they are cached; the live park numbers sit in the last message, after the cached part.
   const body = { model: MODEL, max_tokens: 4000, output_config: { effort: "low" }, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages };
-  if (MODEL.startsWith("claude-haiku") && process.env.CLAUDE_THINKING !== "on") body.thinking = { type: "disabled" }; // answers are short and rule-bound: start sooner, spend less
+  if (MODEL.startsWith("claude-haiku") && !think) body.thinking = { type: "disabled" }; // answers are short and rule-bound: start sooner, spend less
   try {
     const haiku = MODEL.startsWith("claude-haiku"); // Haiku has no server-side refusal fallback
     const stream = haiku ? client.messages.stream(body) : client.beta.messages.stream({ ...body, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
