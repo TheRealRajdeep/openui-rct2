@@ -7,7 +7,7 @@ export const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5", LIMIT = Numb
 const price = PRICE[MODEL] || PRICE["claude-opus-5-5"]; let client = null;
 const read = () => { try { const l = JSON.parse(fs.readFileSync(LEDGER, "utf8")); return l.day === today() ? l : { ...l, day: today(), spent: 0, calls: 0 }; } catch { return { day: today(), spent: 0, calls: 0, total: 0 }; } };
 const say = (text) => Object.assign(new Error(text), { say: text });
-// think: let the model reason first. A second slower, but it stops adding things nobody asked for.
+// think: let the model reason first. Several seconds slower, but it stops adding things nobody asked for.
 export async function* claude(system, messages, log, think = process.env.CLAUDE_THINKING === "on") {
   const before = read(); if (before.spent >= LIMIT) throw say(`Today's Claude limit of $${LIMIT.toFixed(2)} is reached.`);
   client ||= new Anthropic({ maxRetries: 1, timeout: 60_000 });
