@@ -152,11 +152,36 @@ Shiro, the OpenUI mascot, runs the advisor desk: looking around while the AI thi
 
 ```
 git clone https://github.com/TheRealRajdeep/openui-rct2.git
-cd openui-rct2
-npm install
 ```
 
-**2. Add your key** in a new file called `.env`. One key is enough.
+Or choose **Code**, then **Download ZIP** on GitHub, and unpack it.
+
+**2. Double-click `OpenUI Park.exe`** in the project folder
+
+It starts the game and the AI server together, and stops both when you close the game. The first time, it also:
+
+- asks for your AI key and checks that it works
+- downloads the few packages the project needs
+- asks where OpenRCT2 is, if it is not in its usual place
+
+OpenRCT2 itself may ask for the folder of your RollerCoaster Tycoon 2 copy.
+
+**3. Choose Load Game, then Failing park**
+
+If you saved over that park, **Failing park (fresh start)** brings back the original.
+
+Always start with `OpenUI Park.exe`. The normal OpenRCT2 program does not start the AI server, so it has no advisor.
+
+<details>
+<summary>Windows warns about the file, or you would rather not use it</summary>
+
+The exe is not signed, so Windows may show "Windows protected your PC" when you downloaded the ZIP. Choose **More info**, then **Run anyway**. Its source is [`launcher/launcher.cs`](launcher/launcher.cs), and `npm run launcher` builds it again.
+
+To start without it, run `npm install` once, create the `.env` file below, then use `npm run play:menu` for the main menu or `npm run play` to go straight into the failing park. If OpenRCT2 is not in `C:\Program Files\OpenRCT2`, set `OPENRCT2` to the full path of `openrct2.com` first.
+
+</details>
+
+**Your AI key** is saved in a file called `.env`, only on your PC. You can also edit it yourself:
 
 ```
 THESYS_API_KEY=your-key
@@ -168,20 +193,6 @@ CLAUDE_DAILY_LIMIT=0.5
 ```
 
 With only a Thesys key, the project uses free models. With an Anthropic key you pay for what you use, and the server stops calling Claude once it has spent `CLAUDE_DAILY_LIMIT` dollars that day.
-
-**3. Play**
-
-Double-click `play-menu.cmd`, or run:
-
-```
-npm run play:menu
-```
-
-The game opens at the main menu. Choose **Load Game**, then **Failing park**. The AI server starts with the game and stops when you close it.
-
-To skip the menu and go straight into the failing park, use `play.cmd` or `npm run play`.
-
-If OpenRCT2 is not in `C:\Program Files\OpenRCT2`, set `OPENRCT2` to the full path of `openrct2.com` first.
 
 Your installed game is not changed. Settings, saves and the custom title screen live in the project's own `.dev` folder.
 
@@ -205,6 +216,7 @@ The finished art is in the repo, so you only need this to change it: `pip instal
 | `shared/` | The component library, and the tools the AI may use |
 | `server/` | The local server: prompt, AI models, spending limit |
 | `plugin/src/` | The game plugin: windows, advisor bar, coaster planner and builder |
+| `launcher/` | The source of `OpenUI Park.exe` |
 | `art/` | Models, prompts, sprites and the scripts that build them |
 | `saves/` | The failing park |
 | `spike/` | Early experiments, kept for reference |
