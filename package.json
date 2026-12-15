@@ -9,6 +9,7 @@
     "play": "npm run build --silent && node play.js",
     "play:menu": "npm run build --silent && node play.js --menu"
   },
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
