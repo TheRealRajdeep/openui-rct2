@@ -6,7 +6,18 @@
 
 <p align="center"><img src="docs/demo.gif" alt="Guests complain about litter, the advisor opens a window, three handymen are hired, then a coaster with two loops is built, tested and opened" width="880"></p>
 
+<p align="center"><sub>The AI answers in this recording were written in advance.</sub></p>
+
 Submission for [Burn The Chat](https://burnthechat.com), the OpenUI Buildathon.
+
+## Where OpenUI comes in
+
+Most AI assistants answer with text. Here the AI answers in **OpenUI Lang**, a small language for describing interfaces, and OpenUI's own parser and runtime run inside the game.
+
+- **Ask about a problem**, and the AI describes a window. The game draws it with live numbers and buttons that work.
+- **Ask for a roller coaster**, and the AI describes one in the same language, with `Lift`, `Drop` and `Loop` instead of `Text` and `Button`. The game builds it from real track.
+
+The AI picks the parts for every answer. This project supplies the parts, and turns them into game windows and track.
 
 ## What you can do
 
@@ -70,7 +81,7 @@ and the game shows this, as a native window:
 <p align="center"><img src="docs/panel.png" alt="A game window titled Cleaning up, with complaint bars, the amount of litter, a stepper and a Hire them button" width="448"></p>
 
 - It starts drawing **while the answer is still arriving**.
-- The numbers are **live**. They refresh every few seconds, and the verdict changes once the cleaners are hired.
+- The numbers are **live**. They refresh every few seconds, and the verdict can change with them, as it does here once the cleaners are hired.
 - The buttons **do things**. They go through the game's own rules, so they cost real park money.
 
 ## The AI writes the coaster
@@ -221,11 +232,15 @@ The finished art is in the repo, so you only need this to change it: `pip instal
 | `saves/` | The failing park |
 | `spike/` | Early experiments, kept for reference |
 
-You can try the game without using any AI: put written answers in a JSON list and start the server with `FAKE=answers.json`. That is how the recording above was made.
-
 ## Good to know
 
 - It builds one kind of coaster, the steel roller coaster. Ask for wood, water or tunnels and it will tell you it can't.
 - It can't reshape the land, or build other rides that need track.
 - Stalls and small rides have to be invented in your park first. Research can bring new ones.
 - It remembers your coaster designs until you close the game.
+
+## License
+
+The code is under the [MIT License](LICENSE).
+
+RollerCoaster Tycoon 2 and OpenRCT2 are not included. They belong to their own makers, and you need your own copy of the game. This is a fan project with no connection to either of them.
